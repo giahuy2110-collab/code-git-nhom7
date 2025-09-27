@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Management System - Enhanced</title>
+    <style>
+        :root {
+            --coffee-brown: #8B4513;
+            --coffee-light: #D2B48C;
+            --cream: #F5F5DC;
+            --dark-green: #2F5233;
+            --accent-green: #4A7C59;
+            --warning: #FF6B35;
+            --success: #28A745;
+            --hover-brown: #A0522D;
+            --ai-purple: #6C5CE7;
+            --ai-light: #A29BFE;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #FFF8DC 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ========== SIDEBAR NAVIGATION ========== */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--coffee-brown) 0%, var(--dark-green) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .logo h2 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .coffee-icon {
+            font-size: 30px;
+            animation: steam 2s ease-in-out infinite;
+        }
+
+        @keyframes steam {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-link.active {
+            background: var(--accent-green);
+            box-shadow: 0 6px 20px rgba(74, 124, 89, 0.4);
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: white;
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            transition: all 0.3s ease;
+            min-width: 24px;
+        }
+
+        .nav-link:hover .nav-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            background: white;
+            padding: 25px 35px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--coffee-brown), var(--accent-green));
+            border-radius: 18px 18px 0 0;
+        }
+
+        .header h1 {
+            color: var(--coffee-brown);
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--coffee-light), var(--coffee-brown));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* ========== DASHBOARD CARDS ========== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--coffee-brown), var(--accent-green));
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .stats-card {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .stats-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .revenue-icon { background: linear-gradient(135deg, var(--success), #34ce57); }
+        .orders-icon { background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown)); }
+        .customers-icon { background: linear-gradient(135deg, var(--accent-green), #5a8c6a); }
+        .inventory-icon { background: linear-gradient(135deg, var(--warning), #ff8757); }
+
+        .stats-info h3 {
+            font-size: 28px;
+            color: var(--coffee-brown);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .stats-info p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* ========== MENU ITEMS ========== */
+        .menu-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .menu-controls h3 {
+            color: var(--coffee-brown);
+            font-size: 20px;
+        }
+
+        .add-item-btn {
+            background: linear-gradient(135deg, var(--success), #34ce57);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-item-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .menu-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .menu-item:hover .menu-item-image img {
+            transform: scale(1.1);
+        }
+
+        .menu-item-content {
+            padding: 20px;
+            position: relative;
+        }
+
+        .menu-item-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover .menu-item-actions {
+            opacity: 1;
+        }
+
+        .action-btn-small {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: var(--ai-purple);
+            color: white;
+        }
+
+        .delete-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .action-btn-small:hover {
+            transform: scale(1.1);
+        }
+
+        .menu-item h4 {
+            color: var(--coffee-brown);
+            margin-bottom: 8px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .menu-item p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .menu-item .price {
+            color: var(--accent-green);
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.3);
+        }
+
+        /* ========== MODAL STYLES ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 18px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+            padding: 25px;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px;
+            border-radius: 50%;
+        }
+
+        .close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--coffee-brown);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--coffee-brown);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(139, 69, 19, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* ========== CART SIDEBAR ========== */
+        .cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h3 {
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-cart {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-cart:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .cart-items {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            animation: fadeSlideIn 0.3s ease;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: var(--coffee-brown);
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .cart-item-total {
+            color: var(--accent-green);
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 15px;
+        }
+
+        .quantity-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: var(--coffee-light);
+        }
+
+        .quantity-btn.plus {
+            background: var(--coffee-brown);
+            color: white;
+        }
+
+        .quantity-btn.plus:hover {
+            background: var(--hover-brown);
+        }
+
+        .cart-summary {
+            border-top: 2px solid #f0f0f0;
+            padding: 25px;
+            background: #f8f9fa;
+        }
+
+        .cart-total {
+            font-weight: bold;
+            font-size: 24px;
+            color: var(--coffee-brown);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, var(--success), #34ce57);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ========== AI CHATBOT STYLES ========== */
+        .ai-chat-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-light));
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            animation: aiPulse 3s infinite;
+        }
+
+        .ai-chat-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.6);
+        }
+
+        .ai-chat-toggle.active {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+        }
+
+        @keyframes aiPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(108, 92, 231, 0.4);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 15px 40px rgba(108, 92, 231, 0.6);
+            }
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            width: 420px;
+            height: 650px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px) scale(0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow: hidden;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-chat-window.open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .ai-chat-header {
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-light));
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .ai-avatar {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .ai-info h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .ai-info p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .ai-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin-left: auto;
+        }
+
+        .ai-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .ai-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .suggestion-btn {
+            background: white;
+            border: 2px solid var(--ai-light);
+            color: var(--ai-purple);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .suggestion-btn:hover {
+            background: var(--ai-light);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+        }
+
+        .ai-message {
+            display: flex;
+            gap: 10px;
+            animation: messageSlide 0.4s ease;
+            max-width: 85%;
+        }
+
+        .ai-message.user {
+            flex-direction: row-reverse;
+            margin-left: auto;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.ai {
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-light));
+            color: white;
+        }
+
+        .message-avatar.user {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+        }
+
+        .message-bubble {
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 13px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-bubble.ai {
+            background: white;
+            border: 1px solid #e0e6ff;
+            color: #333;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .message-bubble.user {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-typing {
+            display: flex;
+            gap: 5px;
+            padding: 12px 15px;
+            background: white;
+            border: 1px solid #e0e6ff;
+            border-radius: 18px;
+            border-bottom-left-radius: 6px;
+            max-width: fit-content;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--ai-purple);
+            border-radius: 50%;
+            animation: typing 1.6s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: scale(1); opacity: 0.5; }
+            30% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .ai-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ai-input {
+            flex: 1;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            padding: 10px 15px;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .ai-input:focus {
+            border-color: var(--ai-light);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+
+        .ai-send {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-light));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .ai-send:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ========== NOTIFICATIONS ========== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            z-index: 2000;
+            max-width: 350px;
+            animation: notificationSlide 0.4s ease;
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.error {
+            border-left-color: #dc3545;
+        }
+
+        @keyframes notificationSlide {
+            from { 
+                opacity: 0; 
+                transform: translateX(100%);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+            }
+        }
+
+        .notification-header {
+            font-weight: 600;
+            color: var(--coffee-brown);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-body {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* ========== TABLES ========== */
+        .table-container {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-container h3 {
+            color: var(--coffee-brown);
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .data-table th {
+            background: var(--cream);
+            color: var(--coffee-brown);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 80px;
+            display: inline-block;
+        }
+
+        .status.completed { background: #d4edda; color: #155724; }
+        .status.processing { background: #fff3cd; color: #856404; }
+        .status.pending { background: #f8d7da; color: #721c24; }
+
+        /* ========== QUICK ACTIONS ========== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));
+            color: white;
+            padding: 22px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.2);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.3);
+        }
+
+        .action-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* ========== PAGE CONTENT TRANSITIONS ========== */
+        .page-content {
+            display: none;
+            animation: fadeSlideIn 0.5s ease-in-out;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 1200px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-chat-window {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                bottom: 120px;
+            }
+
+            .ai-chat-toggle {
+                right: 20px;
+                bottom: 20px;
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">
+                <h2><span class="coffee-icon">☕</span>Coffee Shop</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-page="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span>Tổng quan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="menu">
+                        <span class="nav-icon">☕</span>
+                        <span>Menu & Đặt hàng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="inventory">
+                        <span class="nav-icon">📦</span>
+                        <span>Kho nguyên liệu</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="staff">
+                        <span class="nav-icon">👨‍🍳</span>
+                        <span>Quản lý nhân viên</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="orders">
+                        <span class="nav-icon">🧾</span>
+                        <span>Đơn hàng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="customers">
+                        <span class="nav-icon">👥</span>
+                        <span>Khách hàng</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1 id="page-title">Tổng quan</h1>
+                    <p style="color: #666; margin-top: 5px;">Quản lý quán cà phê hiệu quả</p>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div style="font-weight: 600; color: var(--coffee-brown);">Admin</div>
+                        <div style="font-size: 14px; color: #666;">Quản lý hệ thống</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-content active">
+                <!-- Statistics Cards -->
+                <div class="dashboard-grid">
+                    <div class="card stats-card">
+                        <div class="stats-icon revenue-icon">💰</div>
+                        <div class="stats-info">
+                            <h3 id="todayRevenue">2,450,000₫</h3>
+                            <p>Doanh thu hôm nay</p>
+                        </div>
+                    </div>
+                    <div class="card stats-card">
+                        <div class="stats-icon orders-icon">🛒</div>
+                        <div class="stats-info">
+                            <h3 id="todayOrders">45</h3>
+                            <p>Đơn hàng hôm nay</p>
+                        </div>
+                    </div>
+                    <div class="card stats-card">
+                        <div class="stats-icon customers-icon">👥</div>
+                        <div class="stats-info">
+                            <h3>38</h3>
+                            <p>Khách hàng mới</p>
+                        </div>
+                    </div>
+                    <div class="card stats-card">
+                        <div class="stats-icon inventory-icon">⚠️</div>
+                        <div class="stats-info">
+                            <h3>5</h3>
+                            <p>Nguyên liệu sắp hết</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="switchPage('menu')">
+                        <span>📋</span>
+                        <span>Tạo đơn mới</span>
+                    </button>
+                    <button class="action-btn" onclick="switchPage('inventory')">
+                        <span>📦</span>
+                        <span>Kiểm tra kho</span>
+                    </button>
+                    <button class="action-btn" onclick="switchPage('staff')">
+                        <span>👨‍🍳</span>
+                        <span>Quản lý ca làm</span>
+                    </button>
+                    <button class="action-btn" onclick="switchPage('orders')">
+                        <span>📊</span>
+                        <span>Xem báo cáo</span>
+                    </button>
+                </div>
+
+                <!-- Recent Orders Table -->
+                <div class="table-container">
+                    <h3>Đơn hàng gần đây</h3>
+                    <table class="data-table" id="recentOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Món đặt</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>#DH001</strong></td>
+                                <td>Nguyễn Văn Anh</td>
+                                <td>Cà phê đen, Bánh mì</td>
+                                <td><strong>65,000₫</strong></td>
+                                <td><span class="status completed">Hoàn thành</span></td>
+                                <td>10:30</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#DH002</strong></td>
+                                <td>Trần Thị Bình</td>
+                                <td>Cappuccino, Croissant</td>
+                                <td><strong>120,000₫</strong></td>
+                                <td><span class="status processing">Đang pha</span></td>
+                                <td>10:45</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#DH003</strong></td>
+                                <td>Lê Văn Cường</td>
+                                <td>Latte, Tiramisu</td>
+                                <td><strong>95,000₫</strong></td>
+                                <td><span class="status pending">Chờ xử lý</span></td>
+                                <td>11:00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Menu & Order Page -->
+            <div id="menu" class="page-content">
+                <div class="menu-controls">
+                    <h3>Quản lý Menu</h3>
+                    <button class="add-item-btn" onclick="openAddItemModal()">
+                        <span>➕</span>
+                        <span>Thêm món mới</span>
+                    </button>
+                </div>
+                
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Menu items will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <!-- Other pages (inventory, staff, orders, customers) remain the same as original -->
+            <div id="inventory" class="page-content">
+                <div class="table-container">
+                    <h3>Tình trạng kho nguyên liệu</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tên nguyên liệu</th>
+                                <th>Số lượng tồn kho</th>
+                                <th>Đơn vị tính</th>
+                                <th>Giá nhập</th>
+                                <th>Trạng thái</th>
+                                <th>Hạn sử dụng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>☕ Hạt cà phê Arabica</strong></td>
+                                <td>15.5</td>
+                                <td>kg</td>
+                                <td>450,000₫/kg</td>
+                                <td><span class="status completed">Đầy đủ</span></td>
+                                <td>30/12/2025</td>
+                            </tr>
+                            <tr>
+                                <td><strong>🥛 Sữa tươi</strong></td>
+                                <td>3.2</td>
+                                <td>lít</td>
+                                <td>25,000₫/lít</td>
+                                <td><span class="status pending">Sắp hết</span></td>
+                                <td>10/09/2025</td>
+                            </tr>
+                            <tr>
+                                <td><strong>🍯 Đường trắng</strong></td>
+                                <td>8.0</td>
+                                <td>kg</td>
+                                <td>18,000₫/kg</td>
+                                <td><span class="status completed">Đầy đủ</span></td>
+                                <td>15/01/2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="staff" class="page-content">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="stats-card">
+                            <div class="user-avatar" style="background: linear-gradient(135deg, var(--coffee-brown), var(--hover-brown));">N</div>
+                            <div class="stats-info">
+                                <h3>Nguyễn Văn Nam</h3>
+                                <p><strong>Barista chính</strong> • Ca sáng (6:00 - 14:00)</p>
+                                <p style="color: var(--success); font-weight: 600; margin-top: 8px;">● Đang làm việc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="orders" class="page-content">
+                <div class="table-container">
+                    <h3>Tất cả đơn hàng</h3>
+                    <table class="data-table" id="allOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Khách hàng</th>
+                                <th>Nhân viên phục vụ</th>
+                                <th>Tổng tiền</th>
+                                <th>Phương thức</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Orders will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="customers" class="page-content">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="stats-card">
+                            <div class="user-avatar" style="background: linear-gradient(135deg, #ffd700, #ff8c00);">A</div>
+                            <div class="stats-info">
+                                <h3>Nguyễn Văn Anh</h3>
+                                <p><strong>Thành viên VIP Gold</strong></p>
+                                <p style="color: var(--coffee-brown); font-weight: 600; margin-top: 8px;">⭐ 1,250 điểm thưởng</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Item Modal -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm món mới</h2>
+                <span class="close" onclick="closeItemModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="itemForm">
+                    <div class="form-group">
+                        <label for="itemName">Tên món *</label>
+                        <input type="text" id="itemName" name="itemName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemPrice">Giá (₫) *</label>
+                        <input type="number" id="itemPrice" name="itemPrice" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemDescription">Mô tả</label>
+                        <textarea id="itemDescription" name="itemDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemCategory">Danh mục *</label>
+                        <select id="itemCategory" name="itemCategory" required>
+                            <option value="">Chọn danh mục</option>
+                            <option value="coffee">Cà phê</option>
+                            <option value="tea">Trà & Đồ uống</option>
+                            <option value="food">Thức ăn</option>
+                            <option value="dessert">Bánh ngọt</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemImage">Link ảnh</label>
+                        <input type="url" id="itemImage" name="itemImage" placeholder="https://example.com/image.jpg">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeItemModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveItem()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>🛒 Đơn hàng</h3>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <p style="text-align: center; color: #666; margin-top: 80px; font-style: italic;">
+                Chưa có món nào được chọn
+            </p>
+        </div>
+        
+        <div class="cart-summary">
+            <div class="cart-total" id="cartTotal">
+                Tổng cộng: 0₫
+            </div>
+            <button class="checkout-btn" onclick="processCheckout()" id="checkoutBtn" disabled>
+                💳 Thanh toán ngay
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="ai-chat-toggle" onclick="toggleAIChat()" id="aiChatToggle">
+        🤖
+    </button>
+
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-chat-header">
+            <div class="ai-avatar">🤖</div>
+            <div class="ai-info">
+                <h3>AI Coffee Assistant</h3>
+                <p>Tư vấn đồ uống & hỗ trợ khách hàng</p>
+            </div>
+            <button class="ai-close" onclick="toggleAIChat()">&times;</button>
+        </div>
+
+        <div class="ai-suggestions">
+            <button class="suggestion-btn" onclick="sendSuggestion('☕ Tư vấn đồ uống phù hợp với tôi')">
+                ☕ Gợi ý đồ uống
+            </button>
+            <button class="suggestion-btn" onclick="sendSuggestion('📱 Hướng dẫn đặt hàng online')">
+                📱 Đặt hàng online
+            </button>
+            <button class="suggestion-btn" onclick="sendSuggestion('📋 Menu hôm nay có món gì?')">
+                📋 Xem menu
+            </button>
+            <button class="suggestion-btn" onclick="sendSuggestion('🎉 Có khuyến mãi gì không?')">
+                🎉 Khuyến mãi
+            </button>
+            <button class="suggestion-btn" onclick="sendSuggestion('📍 Địa chỉ và giờ mở cửa')">
+                📍 Thông tin quán
+            </button>
+            <button class="suggestion-btn" onclick="sendSuggestion('🥗 Tư vấn dinh dưỡng')">
+                🥗 Dinh dưỡng
+            </button>
+        </div>
+
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-message">
+                <div class="message-avatar ai">🤖</div>
+                <div class="message-bubble ai">
+                    <strong>Xin chào và chào mừng đến với Coffee Shop! 🎉</strong><br><br>
+                    Tôi là AI Assistant thế hệ mới, sẵn sàng hỗ trợ bạn:<br><br>
+                    ☕ <strong>Tư vấn đồ uống</strong> phù hợp với sở thích<br>
+                    📱 <strong>Hướng dẫn đặt hàng</strong> online nhanh chóng<br>
+                    📋 <strong>Thông tin menu</strong> và giá cả chi tiết<br>
+                    🎁 <strong>Khuyến mãi</strong> và ưu đãi hấp dẫn<br>
+                    🏪 <strong>Thông tin quán</strong> và dịch vụ<br>
+                    🥗 <strong>Tư vấn dinh dưỡng</strong> cho sức khỏe<br><br>
+                    Bạn muốn tôi giúp gì hôm nay? 😊
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-input-area">
+            <input type="text" class="ai-input" id="aiInput" placeholder="Nhập câu hỏi của bạn..." onkeypress="handleAIKeyPress(event)">
+            <button class="ai-send" onclick="sendAIMessage()" id="aiSendBtn">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========== GLOBAL VARIABLES ==========
+        let cart = [];
+        let currentPage = 'dashboard';
+        let aiChatOpen = false;
+        let editingItemId = null;
+        let orderCounter = 4; // Starting from next order number
+        let allOrders = [];
+        let todayRevenue = 2450000;
+
+        // Enhanced menu data with more items
+        let menuItems = [
+            {
+                id: 1,
+                name: "Cà phê đen",
+                price: 25000,
+                description: "Cà phê rang xay nguyên chất, đậm đà truyền thống",
+                category: "coffee",
+                image: "https://thuytinhgiare.com/wp-content/uploads/2023/08/hinh-ly-cafe_2.jpg"
+            },
+            {
+                id: 2,
+                name: "Cappuccino",
+                price: 45000,
+                description: "Espresso với sữa bọt mịn màng",
+                category: "coffee",
+                image: "https://cdn-www.vinid.net/f05b01d9-ca-phe-capuchino-5.jpg"
+            },
+            {
+                id: 3,
+                name: "Latte",
+                price: 42000,
+                description: "Espresso hòa quyện cùng sữa tươi nóng",
+                category: "coffee",
+                image: "https://www.cubes-asia.com/storage/blogs/2023/cafe-latte.jpg"
+            },
+            {
+                id: 4,
+                name: "Americano",
+                price: 28000,
+                description: "Espresso pha loãng với nước nóng",
+                category: "coffee",
+                image: "https://thuytinhgiare.com/wp-content/uploads/2023/08/hinh-ly-cafe_2.jpg"
+            },
+            {
+                id: 5,
+                name: "Trà xanh",
+                price: 30000,
+                description: "Trà xanh nguyên chất thanh mát",
+                category: "tea",
+                image: "https://vienhuyethoc.vn/wp-content/uploads/2023/04/uong-tra-xanh-moi-ngay-co-tot-khong-665x400-8524.jpg"
+            },
+            {
+                id: 6,
+                name: "Trà sữa",
+                price: 38000,
+                description: "Trà đen với sữa đặc ngọt ngào",
+                category: "tea",
+                image: "https://hunufa.vn/wp-content/uploads/2024/10/hinh-ly-tra-sua-dep-4.webp"
+            },
+            {
+                id: 7,
+                name: "Bánh mì thịt nướng",
+                price: 35000,
+                description: "Bánh mì giòn với thịt nướng thơm lừng",
+                category: "food",
+                image: "https://cdn.tgdd.vn/Files/2021/08/20/1376583/cach-lam-banh-mi-thit-nuong-cuc-don-gian-bang-chai-nhua-co-san-tai-nha-202108201640593483.jpg"
+            },
+            {
+                id: 8,
+                name: "Croissant",
+                price: 32000,
+                description: "Bánh sừng bò bơ giòn rụm",
+                category: "food",
+                image: "https://file.hstatic.net/200000079049/file/kinh-nghiem-lam-banh-sung-bo_877a1135f73848f1ae4573f8d439fa5b.jpg"
+            },
+            {
+                id: 9,
+                name: "Tiramisu",
+                price: 55000,
+                description: "Bánh ngọt Ý với cà phê đậm đà",
+                category: "dessert",
+                image: "https://media.istockphoto.com/id/1248489319/vi/anh/b%C3%A1nh-tiramisu-v%E1%BB%9Bi-b%E1%BA%A1c-h%C3%A0.jpg?s=612x612&w=0&k=20&c=XDGf4-uqVqbEsH_2TefnAoSOQG6kYZSCsjCnYgZYYq8="
+            }
+        ];
+
+        // ========== UTILITY FUNCTIONS ==========
+        function showNotification(message, type = 'success', duration = 3000) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : '❌';
+            
+            notification.innerHTML = `
+                <div class="notification-header">
+                    ${icon} ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'notificationSlide 0.4s ease reverse';
+                setTimeout(() => notification.remove(), 400);
+            }, duration);
+        }
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString('vi-VN') + '₫';
+        }
+
+        function generateOrderId() {
+            return `#DH${String(orderCounter++).padStart(3, '0')}`;
+        }
+
+        // ========== PAGE NAVIGATION ==========
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            document.getElementById(pageId).classList.add('active');
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+
+            const pageTitles = {
+                dashboard: 'Tổng quan',
+                menu: 'Menu & Đặt hàng', 
+                inventory: 'Kho nguyên liệu',
+                staff: 'Quản lý nhân viên',
+                orders: 'Đơn hàng',
+                customers: 'Khách hàng'
+            };
+            document.getElementById('page-title').textContent = pageTitles[pageId];
+            currentPage = pageId;
+
+            if (pageId === 'menu') {
+                renderMenuItems();
+            } else if (pageId === 'orders') {
+                renderAllOrders();
+            }
+        }
+
+        // ========== MENU MANAGEMENT ==========
+        function renderMenuItems() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const menuItemHTML = `
+                    <div class="menu-item" data-item-id="${item.id}">
+                        <div class="menu-item-image">
+                            <img src="${item.image}" alt="${item.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect width=%22100%22 height=%22100%22 fill=%22%23f0f0f0%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22>No Image</text></svg>'">
+                        </div>
+                        <div class="menu-item-content">
+                            <div class="menu-item-actions">
+                                <button class="action-btn-small edit-btn" onclick="editItem(${item.id})" title="Chỉnh sửa">
+                                    ✏️
+                                </button>
+                                <button class="action-btn-small delete-btn" onclick="deleteItem(${item.id})" title="Xóa">
+                                    🗑️
+                                </button>
+                            </div>
+                            <h4>${item.name}</h4>
+                            <p>${item.description}</p>
+                            <div class="price">${formatCurrency(item.price)}</div>
+                            <button class="add-to-cart" onclick="addToCart(${item.id})">
+                                Thêm vào đơn hàng
+                            </button>
+                        </div>
+                    </div>
+                `;
+                menuGrid.innerHTML += menuItemHTML;
+            });
+        }
+
+        function openAddItemModal() {
+            editingItemId = null;
+            document.getElementById('modalTitle').textContent = 'Thêm món mới';
+            document.getElementById('itemForm').reset();
+            document.getElementById('itemModal').style.display = 'block';
+        }
+
+        function editItem(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            editingItemId = itemId;
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa món';
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('itemDescription').value = item.description;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemImage').value = item.image || '';
+            document.getElementById('itemModal').style.display = 'block';
+        }
+
+        function deleteItem(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (confirm(`Bạn có chắc chắn muốn xóa "${item.name}" khỏi menu?`)) {
+                menuItems = menuItems.filter(i => i.id !== itemId);
+                renderMenuItems();
+                showNotification(`Đã xóa "${item.name}" khỏi menu`, 'success');
+            }
+        }
+
+        function saveItem() {
+            const form = document.getElementById('itemForm');
+            const formData = new FormData(form);
+            
+            const name = formData.get('itemName').trim();
+            const price = parseInt(formData.get('itemPrice'));
+            const description = formData.get('itemDescription').trim();
+            const category = formData.get('itemCategory');
+            const image = formData.get('itemImage').trim();
+
+            if (!name || !price || !category) {
+                showNotification('Vui lòng điền đầy đủ thông tin bắt buộc', 'error');
+                return;
+            }
+
+            if (price <= 0) {
+                showNotification('Giá phải lớn hơn 0', 'error');
+                return;
+            }
+
+            const itemData = {
+                name,
+                price,
+                description: description || `${name} thơm ngon, chất lượng cao`,
+                category,
+                image: image || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(name)
+            };
+
+            if (editingItemId) {
+                // Update existing item
+                const itemIndex = menuItems.findIndex(i => i.id === editingItemId);
+                if (itemIndex !== -1) {
+                    menuItems[itemIndex] = { ...menuItems[itemIndex], ...itemData };
+                    showNotification(`Đã cập nhật "${name}" thành công`, 'success');
+                }
+            } else {
+                // Add new item
+                const newId = Math.max(...menuItems.map(i => i.id), 0) + 1;
+                menuItems.push({ id: newId, ...itemData });
+                showNotification(`Đã thêm "${name}" vào menu`, 'success');
+            }
+
+            closeItemModal();
+            renderMenuItems();
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').style.display = 'none';
+            editingItemId = null;
+        }
+
+        // ========== CART FUNCTIONALITY ==========
+        function addToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existingCartItem = cart.find(c => c.id === itemId);
+            
+            if (existingCartItem) {
+                existingCartItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: itemId,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            toggleCart(true);
+            showNotification(`Đã thêm "${item.name}" vào giỏ hàng`, 'success', 2000);
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <p style="text-align: center; color: #666; margin-top: 80px; font-style: italic;">
+                        Chưa có món nào được chọn
+                    </p>
+                `;
+                cartTotal.innerHTML = 'Tổng cộng: 0₫';
+                checkoutBtn.disabled = true;
+                return;
+            }
+            
+            let total = 0;
+            cartItems.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${formatCurrency(item.price)} × ${item.quantity}</div>
+                            <div class="cart-item-total">${formatCurrency(subtotal)}</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="quantity-btn" onclick="changeQuantity(${item.id}, -1)">−</button>
+                            <span style="font-weight: 600; min-width: 20px; text-align: center;">${item.quantity}</span>
+                            <button class="quantity-btn plus" onclick="changeQuantity(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            cartTotal.innerHTML = `Tổng cộng: ${formatCurrency(total)}`;
+            checkoutBtn.disabled = false;
+        }
+
+        function changeQuantity(itemId, change) {
+            const cartItem = cart.find(item => item.id === itemId);
+            if (!cartItem) return;
+
+            cartItem.quantity += change;
+            
+            if (cartItem.quantity <= 0) {
+                cart = cart.filter(item => item.id !== itemId);
+                const menuItem = menuItems.find(i => i.id === itemId);
+                if (menuItem) {
+                    showNotification(`Đã xóa "${menuItem.name}" khỏi giỏ hàng`, 'warning', 2000);
+                }
+            }
+            
+            updateCartDisplay();
+        }
+
+        function toggleCart(show) {
+            const cartSidebar = document.getElementById('cartSidebar');
+            if (show === true) {
+                cartSidebar.classList.add('open');
+            } else if (show === false) {
+                cartSidebar.classList.remove('open');
+            } else {
+                cartSidebar.classList.toggle('open');
+            }
+        }
+
+        // ========== CHECKOUT & PAYMENT ==========
+        function processCheckout() {
+            if (cart.length === 0) {
+                showNotification('Giỏ hàng đang trống!', 'warning');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orderItems = cart.map(item => `${item.name} × ${item.quantity}`).join(', ');
+            
+            // Create order object
+            const newOrder = {
+                id: generateOrderId(),
+                date: new Date().toLocaleDateString('vi-VN'),
+                time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+                customer: 'Khách lẻ',
+                staff: 'Admin',
+                items: [...cart],
+                itemsText: orderItems,
+                total: total,
+                paymentMethod: 'Tiền mặt',
+                status: 'completed'
+            };
+
+            // Show detailed checkout modal
+            showCheckoutModal(newOrder);
+        }
+
+        function showCheckoutModal(order) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h2>🧾 Xác nhận thanh toán</h2>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                            <h3 style="color: var(--coffee-brown); margin-bottom: 15px;">Chi tiết đơn hàng</h3>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span><strong>Mã đơn:</strong></span>
+                                <span>${order.id}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span><strong>Thời gian:</strong></span>
+                                <span>${order.time} - ${order.date}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                <span><strong>Nhân viên:</strong></span>
+                                <span>${order.staff}</span>
+                            </div>
+                            
+                            <h4 style="color: var(--coffee-brown); margin: 15px 0 10px 0;">Món đã chọn:</h4>
+                            ${order.items.map(item => `
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                                    <span>${item.name} × ${item.quantity}</span>
+                                    <span><strong>${formatCurrency(item.price * item.quantity)}</strong></span>
+                                </div>
+                            `).join('')}
+                            
+                            <div style="display: flex; justify-content: space-between; padding: 15px 0 5px 0; border-top: 2px solid var(--coffee-brown); margin-top: 15px;">
+                                <span style="font-size: 18px;"><strong>TỔNG CỘNG:</strong></span>
+                                <span style="font-size: 20px; color: var(--success);"><strong>${formatCurrency(order.total)}</strong></span>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                            <h4 style="color: var(--success); margin-bottom: 10px;">💳 Phương thức thanh toán</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="radio" name="paymentMethod" value="cash" checked>
+                                    💵 Tiền mặt
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="radio" name="paymentMethod" value="card">
+                                    💳 Thẻ tín dụng
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="radio" name="paymentMethod" value="transfer">
+                                    🏦 Chuyển khoản
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="radio" name="paymentMethod" value="ewallet">
+                                    📱 Ví điện tử
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 10px; border-left: 4px solid #ffc107;">
+                            <h4 style="color: #856404; margin-bottom: 10px;">📝 Ghi chú đơn hàng (tùy chọn)</h4>
+                            <textarea id="orderNotes" placeholder="VD: Ít đường, nhiều đá, giao tại bàn số 5..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; resize: vertical;" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').remove()">❌ Hủy</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmPayment('${order.id}', ${order.total})">✅ Xác nhận thanh toán</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function confirmPayment(orderId, total) {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            const notes = document.getElementById('orderNotes').value.trim();
+            
+            const paymentMethods = {
+                cash: '💵 Tiền mặt',
+                card: '💳 Thẻ tín dụng', 
+                transfer: '🏦 Chuyển khoản',
+                ewallet: '📱 Ví điện tử'
+            };
+
+            // Update order with payment info
+            const orderData = {
+                id: orderId,
+                date: new Date().toLocaleDateString('vi-VN'),
+                time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+                customer: 'Khách lẻ',
+                staff: 'Admin',
+                items: [...cart],
+                itemsText: cart.map(item => `${item.name} × ${item.quantity}`).join(', '),
+                total: total,
+                paymentMethod: paymentMethods[paymentMethod],
+                status: 'completed',
+                notes: notes
+            };
+
+            // Add to orders list
+            allOrders.unshift(orderData);
+
+            // Update statistics
+            todayRevenue += total;
+            document.getElementById('todayRevenue').textContent = formatCurrency(todayRevenue);
+            document.getElementById('todayOrders').textContent = (parseInt(document.getElementById('todayOrders').textContent) + 1);
+
+            // Add to recent orders table
+            addToRecentOrders(orderData);
+
+            // Show success notification with receipt
+            showPaymentSuccess(orderData);
+
+            // Clear cart and close modal
+            cart = [];
+            updateCartDisplay();
+            toggleCart(false);
+            document.querySelector('.modal').remove();
+        }
+
+        function showPaymentSuccess(order) {
+            const receiptModal = document.createElement('div');
+            receiptModal.className = 'modal';
+            receiptModal.style.display = 'block';
+            
+            receiptModal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header" style="background: linear-gradient(135deg, var(--success), #34ce57);">
+                        <h2>✅ Thanh toán thành công!</h2>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body" style="text-align: center;">
+                        <div style="font-size: 64px; color: var(--success); margin: 20px 0;">🎉</div>
+                        <h3 style="color: var(--success); margin-bottom: 20px;">Đơn hàng đã được xử lý!</h3>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: left; margin: 20px 0;">
+                            <h4 style="text-align: center; color: var(--coffee-brown); margin-bottom: 15px;">📋 HÓA ĐON</h4>
+                            <div style="border-bottom: 2px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px;">
+                                <div><strong>Mã đơn:</strong> ${order.id}</div>
+                                <div><strong>Thời gian:</strong> ${order.time} - ${order.date}</div>
+                                <div><strong>Thanh toán:</strong> ${order.paymentMethod}</div>
+                                ${order.notes ? `<div><strong>Ghi chú:</strong> ${order.notes}</div>` : ''}
+                            </div>
+                            
+                            ${order.items.map(item => `
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span>${item.name} × ${item.quantity}</span>
+                                    <span>${formatCurrency(item.price * item.quantity)}</span>
+                                </div>
+                            `).join('')}
+                            
+                            <div style="border-top: 2px solid var(--coffee-brown); padding-top: 10px; margin-top: 15px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 18px;">
+                                    <strong>TỔNG CỘNG:</strong>
+                                    <strong style="color: var(--success);">${formatCurrency(order.total)}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                            <p style="margin: 0; color: var(--success);"><strong>🙏 Cảm ơn bạn đã lựa chọn Coffee Shop!</strong></p>
+                            <p style="margin: 5px 0 0 0; font-size: 14px; color: #666;">Hẹn gặp lại bạn lần sau! ☕</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="this.closest('.modal').remove()">✅ Hoàn thành</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(receiptModal);
+            
+            // Show success notification
+            showNotification('Đơn hàng đã được thanh toán thành công! 🎉', 'success', 4000);
+        }
+
+        function addToRecentOrders(order) {
+            const recentOrdersTable = document.getElementById('recentOrdersTable').getElementsByTagName('tbody')[0];
+            const newRow = recentOrdersTable.insertRow(0);
+            
+            newRow.innerHTML = `
+                <td><strong>${order.id}</strong></td>
+                <td>${order.customer}</td>
+                <td>${order.itemsText}</td>
+                <td><strong>${formatCurrency(order.total)}</strong></td>
+                <td><span class="status ${order.status}">${order.status === 'completed' ? 'Hoàn thành' : order.status}</span></td>
+                <td>${order.time}</td>
+            `;
+            
+            // Keep only latest 5 orders in recent orders table
+            while (recentOrdersTable.rows.length > 5) {
+                recentOrdersTable.deleteRow(5);
+            }
+        }
+
+        function renderAllOrders() {
+            const allOrdersTable = document.getElementById('allOrdersTable').getElementsByTagName('tbody')[0];
+            allOrdersTable.innerHTML = '';
+            
+            allOrders.forEach(order => {
+                const row = allOrdersTable.insertRow();
+                row.innerHTML = `
+                    <td><strong>${order.id}</strong></td>
+                    <td>${order.date}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.staff}</td>
+                    <td><strong>${formatCurrency(order.total)}</strong></td>
+                    <td>${order.paymentMethod}</td>
+                    <td><span class="status ${order.status}">${order.status === 'completed' ? 'Hoàn thành' : order.status}</span></td>
+                `;
+            });
+        }
+
+        // ========== AI CHATBOT FUNCTIONALITY ==========
+        function toggleAIChat() {
+            aiChatOpen = !aiChatOpen;
+            const chatWindow = document.getElementById('aiChatWindow');
+            const toggleBtn = document.getElementById('aiChatToggle');
+            
+            if (aiChatOpen) {
+                chatWindow.classList.add('open');
+                toggleBtn.innerHTML = '✖️';
+                toggleBtn.classList.add('active');
+                document.getElementById('aiInput').focus();
+            } else {
+                chatWindow.classList.remove('open');
+                toggleBtn.innerHTML = '🤖';
+                toggleBtn.classList.remove('active');
+            }
+        }
+
+        function sendSuggestion(message) {
+            document.getElementById('aiInput').value = message;
+            sendAIMessage();
+        }
+
+        function handleAIKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendAIMessage();
+            }
+        }
+
+        async function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addAIMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showAITyping();
+            
+            // Simulate AI processing with realistic delay
+            setTimeout(() => {
+                const response = getEnhancedAIResponse(message.toLowerCase());
+                hideAITyping();
+                addAIMessage(response, 'ai');
+            }, 1000 + Math.random() * 1500);
+        }
+
+        function addAIMessage(message, sender) {
+            const messagesContainer = document.getElementById('aiChatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `ai-message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${sender}`;
+            avatar.innerHTML = sender === 'ai' ? '🤖' : '👤';
+            
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${sender}`;
+            bubble.innerHTML = message;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubble);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showAITyping() {
+            const messagesContainer = document.getElementById('aiChatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'aiTyping';
+            typingDiv.className = 'ai-message';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar ai';
+            avatar.innerHTML = '🤖';
+            
+            const typing = document.createElement('div');
+            typing.className = 'ai-typing';
+            typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(typing);
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideAITyping() {
+            const typing = document.getElementById('aiTyping');
+            if (typing) typing.remove();
+        }
+
+        function getEnhancedAIResponse(userMessage) {
+            // Enhanced AI responses with more contextual awareness
+            
+            // Menu and ordering
+            if (userMessage.includes('menu') || userMessage.includes('món') || userMessage.includes('đồ uống') || userMessage.includes('có gì')) {
+                const menuByCategory = {
+                    coffee: menuItems.filter(item => item.category === 'coffee'),
+                    tea: menuItems.filter(item => item.category === 'tea'),
+                    food: menuItems.filter(item => item.category === 'food'),
+                    dessert: menuItems.filter(item => item.category === 'dessert')
+                };
+                
+                let menuText = '📋 <strong>MENU ĐẦY ĐỦ CỦA COFFEE SHOP:</strong><br><br>';
+                
+                if (menuByCategory.coffee.length > 0) {
+                    menuText += '☕ <strong>CÀ PHÊ & ESPRESSO:</strong><br>';
+                    menuByCategory.coffee.forEach(item => {
+                        menuText += `• <strong>${item.name}</strong> - ${formatCurrency(item.price)}<br>`;
+                    });
+                    menuText += '<br>';
+                }
+                
+                if (menuByCategory.tea.length > 0) {
+                    menuText += '🍵 <strong>TRÀ & ĐỒ UỐNG:</strong><br>';
+                    menuByCategory.tea.forEach(item => {
+                        menuText += `• <strong>${item.name}</strong> - ${formatCurrency(item.price)}<br>`;
+                    });
+                    menuText += '<br>';
+                }
+                
+                if (menuByCategory.food.length > 0) {
+                    menuText += '🥖 <strong>THỨC ĂN & BÁNH:</strong><br>';
+                    [...menuByCategory.food, ...menuByCategory.dessert].forEach(item => {
+                        menuText += `• <strong>${item.name}</strong> - ${formatCurrency(item.price)}<br>`;
+                    });
+                    menuText += '<br>';
+                }
+                
+                menuText += '🛒 <strong>Cách đặt hàng:</strong><br>';
+                menuText += '1️⃣ Chọn món tại trang "Menu & Đặt hàng"<br>';
+                menuText += '2️⃣ Click "Thêm vào đơn hàng"<br>';
+                menuText += '3️⃣ Kiểm tra giỏ hàng và thanh toán<br><br>';
+                menuText += 'Bạn muốn đặt món gì không? 😊';
+                
+                return menuText;
+            }
+            
+            // Specific item recommendations
+            if (userMessage.includes('gợi ý') || userMessage.includes('tư vấn') || userMessage.includes('phù hợp') || userMessage.includes('nên uống')) {
+                const currentHour = new Date().getHours();
+                let timeBasedRecs = [];
+                
+                if (currentHour < 12) {
+                    timeBasedRecs = [
+                        { item: 'Cà phê đen', reason: 'Tỉnh táo cho buổi sáng năng động' },
+                        { item: 'Cappuccino', reason: 'Espresso đậm đà với sữa bọt mịn' },
+                        { item: 'Americano', reason: 'Nhẹ nhàng, dễ uống' }
+                    ];
+                } else if (currentHour < 17) {
+                    timeBasedRecs = [
+                        { item: 'Latte', reason: 'Êm dịu cho buổi chiều thư giãn' },
+                        { item: 'Trà xanh', reason: 'Thanh mát, tốt cho sức khỏe' },
+                        { item: 'Cappuccino', reason: 'Cân bằng giữa cà phê và sữa' }
+                    ];
+                } else {
+                    timeBasedRecs = [
+                        { item: 'Trà sữa', reason: 'Ngọt ngào cho buổi tối' },
+                        { item: 'Trà xanh', reason: 'Không caffeine cao, dễ ngủ' },
+                        { item: 'Latte', reason: 'Ấm áp và thư giãn' }
+                    ];
+                }
+                
+                let responseText = `💡 <strong>GỢI Ý ĐỒ UỐNG ${currentHour < 12 ? 'BUỔI SÁNG' : currentHour < 17 ? 'BUỔI CHIỀU' : 'BUỔI TỐI'}:</strong><br><br>`;
+                
+                timeBasedRecs.forEach((rec, index) => {
+                    const item = menuItems.find(m => m.name === rec.item);
+                    if (item) {
+                        responseText += `${index + 1}. ☕ <strong>${item.name}</strong> - ${formatCurrency(item.price)}<br>`;
+                        responseText += `   • ${rec.reason}<br>`;
+                        responseText += `   • ${item.description}<br><br>`;
+                    }
+                });
+                
+                responseText += '🎯 <strong>Combo đề xuất:</strong><br>';
+                if (currentHour < 12) {
+                    responseText += '• Cà phê đen + Bánh mì = Bữa sáng hoàn hảo<br>';
+                } else {
+                    responseText += '• Latte + Tiramisu = Thưởng thức ngọt ngào<br>';
+                }
+                responseText += '<br>Bạn có sở thích đặc biệt nào để tôi tư vấn cụ thể hơn? 😊';
+                
+                return responseText;
+            }
+            
+            // Order instructions
+            if (userMessage.includes('đặt hàng') || userMessage.includes('order') || userMessage.includes('mua') || userMessage.includes('online')) {
+                return `📱 <strong>HƯỚNG DẪN ĐẶT HÀNG CHI TIẾT:</strong><br><br>
+                
+                <strong>🔹 Cách 1: Đặt hàng trên website</strong><br>
+                1️⃣ Vào mục "<em>Menu & Đặt hàng</em>" ở thanh điều hướng<br>
+                2️⃣ Duyệt menu và chọn món yêu thích<br>
+                3️⃣ Click "Thêm vào đơn hàng" cho từng món<br>
+                4️⃣ Kiểm tra giỏ hàng bên phải màn hình<br>
+                5️⃣ Click "Thanh toán ngay" và chọn phương thức thanh toán<br>
+                6️⃣ Xác nhận đơn hàng và nhận hóa đơn<br><br>
+                
+                <strong>🔹 Cách 2: Gọi điện trực tiếp</strong><br>
+                📞 <strong>Hotline:</strong> 0123.456.789<br>
+                ⏰ <strong>Giờ nhận order:</strong> 6:00 - 22:30 hàng ngày<br>
+                👨‍💼 Nhân viên sẽ tư vấn và ghi nhận đơn hàng<br><br>
+                
+                <strong>💳 Phương thức thanh toán:</strong><br>
+                • 💵 Tiền mặt khi nhận hàng<br>
+                • 💳 Thẻ tín dụng/ghi nợ<br>
+                • 🏦 Chuyển khoản ngân hàng<br>
+                • 📱 Ví điện tử (MoMo, ZaloPay, VNPay)<br><br>
+                
+                <strong>🎁 ƯU ĐÃI HIỆN TẠI:</strong><br>
+                • 🆕 Khách mới: Giảm 15% đơn đầu tiên<br>
+                • ⏰ Happy Hour (14h-16h): Giảm 20% tất cả đồ uống<br>
+                • 🚚 Miễn phí giao hàng đơn > 100,000₫<br><br>
+                
+                Bạn muốn đặt gì ngay không? 😊`;
+            }
+            
+            // Promotions and offers
+            if (userMessage.includes('khuyến mãi') || userMessage.includes('giảm giá') || userMessage.includes('ưu đãi') || userMessage.includes('sale')) {
+                return `🎉 <strong>KHUYẾN MÃI HOT THÁNG NÀY:</strong><br><br>
+                
+                ✨ <strong>KHÁCH HÀNG MỚI:</strong><br>
+                • Giảm 15% đơn hàng đầu tiên (tối đa 50,000₫)<br>
+                • Tặng kèm bánh ngọt miễn phí<br>
+                • Tích điểm thành viên ngay từ đơn đầu<br><br>
+                
+                ⏰ <strong>HAPPY HOUR (14:00 - 16:00 hàng ngày):</strong><br>
+                • Tất cả đồ uống giảm 20%<br>
+                • Combo cà phê + bánh chỉ từ 55,000₫<br>
+                • Buy 2 Get 1 Free cho trà sữa<br><br>
+                
+                🍰 <strong>COMBO TIẾT KIỆM:</strong><br>
+                • Cà phê + Bánh mì = 50,000₫ (tiết kiệm 10,000₫)<br>
+                • Latte + Croissant = 65,000₫ (tiết kiệm 9,000₫)<br>
+                • Cappuccino + Tiramisu = 85,000₫ (tiết kiệm 15,000₫)<br><br>
+                
+                💳 <strong>THÀNH VIÊN VIP:</strong><br>
+                • Tích điểm mỗi lần mua (1₫ = 1 điểm)<br>
+                • Đổi quà hấp dẫn từ 500 điểm<br>
+                • Ưu đãi sinh nhật đặc biệt 30%<br>
+                • Được thông báo khuyến mãi sớm nhất<br><br>
+                
+                🚚 <strong>GIAO HÀNG:</strong><br>
+                • Miễn phí ship đơn > 100,000₫<br>
+                • Giao nhanh trong 30 phút<br>
+                • Bán kính 10km từ quán<br><br>
+                
+                📅 Áp dụng từ nay đến hết tháng! Đừng bỏ lỡ! 🔥`;
+            }
+            
+            // Store information
+            if (userMessage.includes('giờ') || userMessage.includes('địa chỉ') || userMessage.includes('ở đâu') || userMessage.includes('liên hệ')) {
+                return `🏪 <strong>THÔNG TIN COFFEE SHOP:</strong><br><br>
+                
+                📍 <strong>Địa chỉ:</strong><br>
+                123 Đường Nguyễn Văn Linh, Quận Hải Châu, Đà Nẵng<br>
+                (Gần ngã tư lớn, dễ tìm, có biển hiệu lớn)<br><br>
+                
+                ⏰ <strong>Giờ hoạt động:</strong><br>
+                • Thứ 2 - Chủ nhật: 6:00 - 23:00<br>
+                • Không nghỉ lễ, Tết (trừ 30 Tết và mùng 1 Tết)<br>
+                • Happy Hour: 14:00 - 16:00 (giảm giá đặc biệt)<br><br>
+                
+                📞 <strong>Liên hệ:</strong><br>
+                • Hotline: 0123.456.789<br>
+                • Email: info@coffeeshop.vn<br>
+                • Facebook: Coffee Shop Da Nang<br>
+                • Instagram: @coffeeshop_danang<br><br>
+                
+                🚗 <strong>Dịch vụ giao hàng:</strong><br>
+                • Bán kính: 10km từ quán<br>
+                • Thời gian: 20-30 phút<br>
+                • Phí ship: 15,000₫ (Miễn phí đơn > 100k)<br>
+                • Giao hàng: 7:00 - 22:00<br><br>
+                
+                🅿️ <strong>Bãi đỗ xe:</strong> Có sẵn phía trước quán (miễn phí)<br>
+                📶 <strong>WiFi miễn phí:</strong> Password "CoffeeShop2024"<br>
+                🏠 <strong>Không gian:</strong> 2 tầng, 60 chỗ ngồi, điều hòa<br><br>
+                
+                Hẹn gặp bạn tại Coffee Shop! ☕`;
+            }
+            
+            // Health and nutrition
+            if (userMessage.includes('calo') || userMessage.includes('dinh dưỡng') || userMessage.includes('đường') || userMessage.includes('sức khỏe') || userMessage.includes('healthy')) {
+                return `🥗 <strong>THÔNG TIN DINH DƯỠNG & SỨC KHỎE:</strong><br><br>
+                
+                ☕ <strong>CÀ PHÊ ĐEN:</strong><br>
+                • Calo: ~5 kcal/cup (không đường)<br>
+                • Caffeine: 95mg (tỉnh táo 4-6 tiếng)<br>
+                • Chất chống oxy hóa cao<br>
+                • Không béo, không cholesterol<br><br>
+                
+                🥛 <strong>CAPPUCCINO:</strong><br>
+                • Calo: ~80 kcal/cup<br>
+                • Protein: 4g từ sữa tươi<br>
+                • Calcium: 120mg (tốt cho xương)<br>
+                • Có thể làm với sữa hạt (giảm calo)<br><br>
+                
+                🍵 <strong>TRÀ XANH:</strong><br>
+                • Calo: ~2 kcal/cup<br>
+                • EGCG - chất chống oxy hóa mạnh<br>
+                • L-Theanine giúp thư giãn<br>
+                • Tốt cho tim mạch và não bộ<br><br>
+                
+                🥛 <strong>LATTE:</strong><br>
+                • Calo: ~120 kcal/cup<br>
+                • Protein: 6g, Calcium: 150mg<br>
+                • Vitamin D từ sữa tươi<br>
+                • Cung cấp năng lượng bền vững<br><br>
+                
+                💡 <strong>LỰA CHỌN HEALTHY:</strong><br>
+                • ✅ Cà phê đen không đường<br>
+                • ✅ Thay sữa thường = sữa hạnh nhân/yến mạch<br>
+                • ✅ Trà xanh nguyên chất<br>
+                • ✅ Đường ít hoặc dùng stevia<br>
+                • ✅ Uống trước 15h để không ảnh hưởng giấc ngủ<br><br>
+                
+                ⚠️ <strong>Lưu ý:</strong><br>
+                • Phụ nữ mang thai: < 200mg caffeine/ngày<br>
+                • Người cao huyết áp: hạn chế caffeine<br>
+                • Uống nhiều nước để tránh mất nước<br><br>
+                
+                Bạn có yêu cầu đặc biệt về dinh dưỡng không? 🤗`;
+            }
+            
+            // Payment methods
+            if (userMessage.includes('thanh toán') || userMessage.includes('payment') || userMessage.includes('trả tiền') || userMessage.includes('visa') || userMessage.includes('momo')) {
+                return `💳 <strong>PHƯƠNG THỨC THANH TOÁN ĐA DẠNG:</strong><br><br>
+                
+                💵 <strong>Tiền mặt:</strong><br>
+                • Luôn chấp nhận tại quán<br>
+                • Nhận tiền lẻ, có thối lại<br>
+                • Nhanh chóng, tiện lợi<br><br>
+                
+                💳 <strong>Thẻ tín dụng/Ghi nợ:</strong><br>
+                • Visa, Mastercard, JCB, AMEX<br>
+                • Contactless payment (quẹt không tiếp xúc)<br>
+                • Bảo mật cao, an toàn<br><br>
+                
+                📱 <strong>Ví điện tử:</strong><br>
+                • MoMo: Quét QR hoặc nhập số ĐT<br>
+                • ZaloPay: Ưu đãi cashback thường xuyên<br>
+                • VNPay: Liên kết nhiều ngân hàng<br>
+                • ShopeePay: Tích xu thưởng<br><br>
+                
+                🏦 <strong>Chuyển khoản ngân hàng:</strong><br>
+                • Vietcombank: 1234567890<br>
+                • Techcombank: 0987654321<br>
+                • BIDV: 5555666677<br>
+                • Chủ TK: COFFEE SHOP DA NANG<br><br>
+                
+                🎁 <strong>Thẻ quà tặng Coffee Shop:</strong><br>
+                • Mua tại quán hoặc online<br>
+                • Không có hạn sử dụng<br>
+                • Có thể nạp thêm tiền<br>
+                • Ưu đãi 5% khi nạp từ 500k<br><br>
+                
+                💎 <strong>Thanh toán thành viên VIP:</strong><br>
+                • Tích điểm tự động<br>
+                • Ưu đãi độc quyền<br>
+                • Thanh toán nhanh chóng<br><br>
+                
+                Tất cả đều an toàn và được mã hóa! 🔒`;
+            }
+            
+            // Default enhanced responses
+            const defaultResponses = [
+                `Chào bạn! Tôi là AI Assistant của Coffee Shop 🤖<br><br>
+                
+                Tôi có thể hỗ trợ bạn:<br><br>
+                
+                📋 <strong>Menu & Đặt hàng:</strong><br>
+                • Xem menu đầy đủ với giá cả<br>
+                • Tư vấn đồ uống phù hợp<br>
+                • Hướng dẫn đặt hàng online<br><br>
+                
+                🎁 <strong>Khuyến mãi & Ưu đãi:</strong><br>
+                • Thông tin khuyến mãi mới nhất<br>
+                • Combo tiết kiệm<br>
+                • Chương trình thành viên VIP<br><br>
+                
+                🏪 <strong>Thông tin quán:</strong><br>
+                • Địa chỉ, giờ mở cửa<br>
+                • Dịch vụ giao hàng<br>
+                • Liên hệ và đặt chỗ<br><br>
+                
+                🥗 <strong>Tư vấn sức khỏe:</strong><br>
+                • Thông tin dinh dưỡng<br>
+                • Lựa chọn healthy<br>
+                • Lời khuyên cho từng đối tượng<br><br>
+                
+                Hãy hỏi tôi bất cứ điều gì bạn muốn biết! 😊`,
+                
+                `Xin chào! Hôm nay bạn muốn thưởng thức gì? ☕<br><br>
+                
+                🌟 <strong>Đề xuất hôm nay:</strong><br>
+                • Cà phê đậm đà cho năng lượng<br>
+                • Trà thanh mát cho sức khỏe<br>
+                • Bánh ngọt thơm lừng để kết hợp<br><br>
+                
+                💡 Tôi có thể:<br>
+                • Tư vấn đồ uống theo sở thích<br>
+                • Giúp đặt hàng nhanh chóng<br>
+                • Giải đáp mọi thắc mắc<br>
+                • Thông báo khuyến mãi hot<br><br>
+                
+                Cứ hỏi tôi bất cứ gì nhé! 🤗`,
+                
+                `Hi! Tôi là AI Assistant thế hệ mới của Coffee Shop 🤖✨<br><br>
+                
+                🎯 <strong>Chuyên môn của tôi:</strong><br>
+                • 📚 Hiểu biết sâu về cà phê & đồ uống<br>
+                • 🎨 Tư vấn theo sở thích cá nhân<br>
+                • 💡 Gợi ý combo tiết kiệm<br>
+                • 📞 Hỗ trợ đặt hàng 24/7<br>
+                • 🏥 Tư vấn dinh dưỡng cơ bản<br><br>
+                
+                🚀 <strong>Điều đặc biệt:</strong><br>
+                • Cập nhật menu real-time<br>
+                • Biết tất cả khuyến mãi hiện tại<br>
+                • Phản hồi siêu nhanh<br>
+                • Hiểu tiếng Việt tự nhiên<br><br>
+                
+                Tôi luôn sẵn sàng giúp đỡ bạn! ⚡`
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // ========== EVENT LISTENERS ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    switchPage(pageId);
+                });
+            });
+
+            // Close modals when clicking outside
+            document.addEventListener('click', (e) => {
+                // Close cart sidebar
+                if (!e.target.closest('.cart-sidebar') && !e.target.closest('[onclick*="toggleCart"]') && 
+                    document.getElementById('cartSidebar').classList.contains('open')) {
+                    toggleCart(false);
+                }
+                
+                // Close AI chat
+                if (!e.target.closest('.ai-chat-window') && !e.target.closest('.ai-chat-toggle') && aiChatOpen) {
+                    toggleAIChat();
+                }
+                
+                // Close modals
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+
+            // Initialize app
+            renderMenuItems();
+            updateCartDisplay();
+            
+            // Welcome AI animation
+            setTimeout(() => {
+                const toggle = document.getElementById('aiChatToggle');
+                if (toggle) {
+                    toggle.style.animation = 'aiPulse 2s infinite';
+                    
+                    // Show welcome notification
+                    showNotification('AI Assistant đã sẵn sàng hỗ trợ bạn! 🤖', 'success', 4000);
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
